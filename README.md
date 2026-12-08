@@ -5,10 +5,10 @@
 Drop in your sound folders. Ohùn searches all of them at once, lets you compare sounds side by side, and drag
 just the part you need straight into Premiere, After Effects, Resolve or any app.
 
-- **Website:** https://basziola.github.io/ohun/
+- **Website:** https://ilemotion.com/ohun/
 - **Download:** [Mac](https://github.com/basziola/ohun/releases/latest/download/Ohun-Mac.dmg) ·
   [Windows](https://github.com/basziola/ohun/releases/latest/download/Ohun-Windows-Setup.exe) ·
-  [Use in your browser](https://basziola.github.io/ohun/app/)
+  [Use in your browser](https://ilemotion.com/ohun/app/)
 
 No account, no upload: your sounds never leave your computer. Ohùn doesn't host sounds.
 

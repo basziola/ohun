@@ -1,0 +1,9 @@
+{
+  "name": "ohun",
+  "productName": "Ohùn",
+  "version": "1.0.0",
+  "description": "A house for every sound you own",
+  "author": "Ilemotion",
+  "license": "MIT",
+  "main": "main.js"
+}

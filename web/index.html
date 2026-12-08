@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ohùn — a house for every sound you own</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand" title="Ohùn — Ilé Ohùn, the house of sound">
+    <svg class="logo-o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="20" cy="20" r="4.5" fill="var(--accent)"/></svg><span class="logo-rest">hùn</span>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Search every sound…  (press / )" autocomplete="off" spellcheck="false">
+    <span id="count" class="count"></span>
+  </div>
+  <button id="compareBtn" class="btn ghost" disabled title="Compare the sounds you picked (C adds the current sound)">Compare <b id="cmpN">0</b></button>
+  <button id="freeBtn" class="btn ghost" title="Free sound packs you can download">Free sounds</button>
+  <button id="addLib" class="btn ghost" title="Add another sound folder">+ Folder</button>
+  <button id="themeBtn" class="icon-btn" title="Light / dark">◐</button>
+</header>
+
+<main class="shell" id="shell">
+  <aside class="side">
+    <div class="side-h">Library</div>
+    <div id="tree" class="tree"></div>
+    <div class="side-h">Projects <span class="side-btns"><button id="openProj" class="mini-pill" title="Open a project someone shared with you (.ohun file)">Open</button><button id="newProj" class="mini" title="New project">+</button></span></div>
+    <div id="projects" class="projects"></div>
+    <div class="side-foot">
+      <a href="#" id="freeLink">Need free sounds? →</a>
+      <div class="privacy">Your files never leave your computer.</div>
+    </div>
+  </aside>
+
+  <section class="center">
+    <div id="listHead" class="list-head"><span id="crumb">All sounds</span><span id="fsStatus" class="fs-status hidden"></span><span class="hint local-only">↑↓ browse · Space play · C compare · drag a selection out</span><button id="exportBtn" class="btn ghost local-only head-exp" title="Export"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M5 5.2 8 2.2l3 3M3 9.5v3.3h10V9.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Export</span></button><span class="hint fs-only">Click to preview · ⤓ Add to library for full quality</span><button id="fsSettings" class="btn ghost fs-only">Freesound settings</button></div>
+    <div id="list" class="list" tabindex="0"><div id="listInner" class="list-inner"></div></div>
+
+    <div id="fsSetup" class="fs-setup hidden">
+      <div class="fs-card">
+        <h2>Connect Freesound</h2>
+        <p class="muted">Search Freesound’s huge library of free sounds right here, preview them, and add the ones you like to your library in full quality. You connect <b>your own</b> free Freesound account, so you get your own daily allowance. It takes about two minutes, once.</p>
+        <ol class="steps">
+          <li><b>Make a free Freesound account</b> — skip this if you have one. <a href="https://freesound.org/home/register/" target="_blank" rel="noopener">Sign up on Freesound ↗</a></li>
+          <li><b>Ask Freesound for your own API key.</b> <a href="https://freesound.org/apiv2/apply/" target="_blank" rel="noopener">Open Freesound’s API page ↗</a> (log in if asked). Under <b>Create new API credentials</b>, fill in:
+            <div class="fs-form">
+              <div><span>Name</span><code>Ohùn</code></div>
+              <div><span>URL</span><em class="muted">leave empty</em></div>
+              <div><span>Callback URL</span><code id="fsCallback"></code> <button id="fsCopy" class="mini-btn">Copy</button></div>
+              <div><span>Description</span><code>My personal sound library</code></div>
+            </div>
+            Tick <b>Check this box to accept the terms of use</b>, then press <b>Request new access credentials</b>. A table with your new keys appears.</li>
+          <li><b>Paste your two keys from that table.</b>
+            <div class="fs-inputs">
+              <label>Client ID<input id="fsClientId" autocomplete="off" spellcheck="false"></label>
+              <label>Client secret / API key<input id="fsSecret" autocomplete="off" spellcheck="false"></label>
+              <button id="fsSaveKeys" class="btn primary">Save keys</button>
+            </div>
+            <div id="fsKeyOk" class="ok"></div></li>
+          <li id="fsStep4"><b>Log in for full-quality downloads.</b> Searching and previews already work after step 3; to download the original files, log in once:
+            <div class="fs-inputs">
+              <button id="fsLogin" class="btn">Log in to Freesound ↗</button>
+              <label>Then paste the code Freesound shows you (or the whole address)<input id="fsCode" autocomplete="off" spellcheck="false"></label>
+              <button id="fsConnect" class="btn primary">Connect</button>
+            </div>
+            <div id="fsLoginOk" class="ok"></div></li>
+        </ol>
+        <div class="fs-foot">
+          <small class="muted">Your keys stay on this computer. Every sound shows its licence — CC0 needs no credit, BY needs a credit, NC can’t be used in paid work. Ohùn saves a <b>Freesound credits.txt</b> next to your downloads.</small>
+          <button id="fsForget" class="btn ghost">Disconnect</button>
+          <button id="fsDone" class="btn primary">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="compareView" class="compare hidden">
+      <div class="compare-h">
+        <button id="backBtn" class="btn ghost">← Back to list</button>
+        <span id="compareTitle">Compare</span>
+        <span class="hint">Click a waveform to play it · drag across to select a part</span>
+        <button id="clearCmp" class="btn ghost">Clear</button>
+      </div>
+      <div id="compareGrid" class="compare-grid"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="dock" class="dock hidden"></footer>
+
+<!-- First run / empty state -->
+<div id="welcome" class="welcome">
+  <div id="drop" class="drop">
+    <svg class="big-o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="20" cy="20" r="4.5" fill="var(--accent)"/></svg>
+    <h1>Drop your sounds here</h1>
+    <p>Drag in a folder of audio — any size, any structure. Ohùn keeps your folders, lets you search everything at once, compare sounds side by side, and drag just the part you need into Premiere, After Effects or any app.</p>
+    <div class="drop-actions">
+      <button id="pick" class="btn primary">Choose a folder</button>
+      <a href="#" id="freeLink2" class="btn ghost">Get free sounds</a>
+    </div>
+    <div id="reopen" class="reopen hidden"></div>
+    <small>Nothing is uploaded. Your sounds stay home.</small>
+  </div>
+</div>
+
+<div id="dropOverlay" class="drop-overlay hidden"><div>Drop to add to your library</div></div>
+<div id="loading" class="loading hidden"><div class="spinner"></div><div id="loadingText">Reading your sounds…</div></div>
+
+<div id="freePanel" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-x" data-close>✕</button>
+    <h2>Free sounds to grab</h2>
+    <p class="muted">Ohùn doesn't host any sounds. These sites give them away — download a pack, unzip it, and drop the folder into Ohùn. Always check each site's licence before using sounds in client work.</p>
+    <ul class="links">
+      <li><a href="https://www.adobe.com/products/audition/offers/adobeauditiondlcsfx.html" target="_blank" rel="noopener">Adobe Audition sound effects</a><span>10,000+ royalty-free effects, free download</span></li>
+      <li><a href="https://sonniss.com/gameaudiogdc" target="_blank" rel="noopener">Sonniss GDC bundles</a><span>Huge yearly royalty-free packs</span></li>
+      <li><a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a><span>Community sounds — many CC0, some need credit</span></li>
+      <li><a href="https://pixabay.com/sound-effects/" target="_blank" rel="noopener">Pixabay sound effects</a><span>Free to use, no credit needed</span></li>
+      <li><a href="https://www.zapsplat.com" target="_blank" rel="noopener">ZapSplat</a><span>Free with credit, or paid without</span></li>
+    </ul>
+  </div>
+</div>
+
+<div id="menu" class="menu hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<input id="dirInput" type="file" webkitdirectory multiple hidden>
+<input id="ohunInput" type="file" accept=".ohun" multiple hidden>
+<script src="app.js"></script>
+</body>
+</html>

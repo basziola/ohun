@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ohùn — a house for every sound you own</title>
+<meta name="description" content="Free sound library for editors and motion designers. Drop in your folders, search every sound at once, compare them side by side, and drag just the part you need into Premiere or After Effects.">
+<meta property="og:title" content="Ohùn — a house for every sound you own">
+<meta property="og:description" content="Search every sound you own, compare them side by side, and drag just the part you need into any app. Free for Mac, Windows and the web.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230d0e11'/%3E%3Ccircle cx='20' cy='20' r='12' fill='none' stroke='%23f2f2f2' stroke-width='5'/%3E%3Ccircle cx='20' cy='20' r='4' fill='%235ee6a3'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Ohun Nunito"; src: url("app/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+:root {
+  --bg: #0b0c0f; --bg2: #111317; --panel: #14161a; --line: #23272e; --text: #eef0f3; --muted: #8d939d;
+  --accent: #5ee6a3; --on-accent: #06301c; --glow: rgba(94,230,163,.18);
+  --font: ui-rounded, "SF Pro Rounded", "Ohun Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+
+/* nav */
+nav { position: fixed; inset: 0 0 auto; z-index: 20; backdrop-filter: blur(14px); background: rgba(11,12,15,.6); border-bottom: 1px solid transparent; transition: border-color .3s; }
+nav.scrolled { border-color: var(--line); }
+nav .wrap { display: flex; align-items: center; height: 64px; gap: 28px; }
+.logo { display: flex; align-items: center; font-weight: 800; font-size: 24px; letter-spacing: -.01em; text-decoration: none; }
+.logo svg { width: 26px; height: 26px; margin-right: 1px; }
+nav .links { margin-left: auto; display: flex; gap: 26px; font-size: 15px; color: var(--muted); }
+nav .links a { text-decoration: none; transition: color .2s; }
+nav .links a:hover { color: var(--text); }
+.btn { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 14px 24px; font: 700 16px var(--font); text-decoration: none; border: 1px solid var(--line); background: none; color: var(--text); cursor: pointer; transition: transform .15s, background .2s, border-color .2s, box-shadow .2s; white-space: nowrap; }
+.btn:hover { transform: translateY(-2px); border-color: #3a404a; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 10px 40px -10px rgba(94,230,163,.55); }
+.btn.primary:hover { box-shadow: 0 16px 50px -10px rgba(94,230,163,.75); }
+.btn svg { width: 19px; height: 19px; flex: none; }
+.btn small { font-weight: 600; opacity: .65; font-size: 13px; }
+nav .btn { padding: 9px 18px; font-size: 14px; }
+
+/* hero */
+.hero { position: relative; padding: 150px 0 40px; text-align: center; }
+.hero::before { content: ""; position: absolute; inset: -20% -10% auto; height: 760px; background: radial-gradient(closest-side, rgba(94,230,163,.16), transparent 70%); pointer-events: none; }
+.ring { position: relative; width: 132px; height: 132px; margin: 0 auto 34px; }
+.ring canvas { position: absolute; inset: -60px; width: 252px; height: 252px; }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eyebrow { display: inline-flex; gap: 8px; align-items: center; color: var(--accent); font-weight: 700; font-size: 14px; letter-spacing: .04em; border: 1px solid rgba(94,230,163,.3); border-radius: 999px; padding: 5px 14px; margin-bottom: 26px; }
+h1 { font-size: clamp(44px, 7.4vw, 92px); line-height: 1.02; letter-spacing: -.035em; margin: 0 auto 22px; max-width: 13ch; font-weight: 800; }
+h1 em { font-style: normal; color: var(--accent); }
+.lede { font-size: clamp(18px, 2vw, 21px); color: var(--muted); max-width: 640px; margin: 0 auto 38px; }
+.ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.fine { margin-top: 18px; color: var(--muted); font-size: 14px; }
+.fine b { color: var(--text); font-weight: 700; }
+
+/* app mock */
+.stage { position: relative; margin: 70px auto 0; max-width: 1080px; perspective: 1600px; }
+.mock { border-radius: 18px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; box-shadow: 0 50px 120px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.02); transform: rotateX(9deg) scale(.96); transform-origin: 50% 0; transition: transform 1.2s cubic-bezier(.2,.8,.2,1); text-align: left; }
+.mock.in { transform: rotateX(0) scale(1); }
+.m-top { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.dots { display: flex; gap: 7px; } .dots i { width: 11px; height: 11px; border-radius: 50%; background: #2b2f36; display: block; }
+.m-search { flex: 1; max-width: 420px; height: 34px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); display: flex; align-items: center; padding: 0 14px; color: var(--muted); font-size: 14px; gap: 8px; }
+.m-search .typed { color: var(--text); }
+.m-search .caret { width: 1.5px; height: 16px; background: var(--accent); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.m-pill { margin-left: auto; font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+.m-pill b { background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0 6px; margin-left: 4px; }
+.m-body { display: grid; grid-template-columns: 210px 1fr; min-height: 340px; }
+.m-side { border-right: 1px solid var(--line); padding: 14px 10px; font-size: 13.5px; background: #121418; }
+.m-side h6 { margin: 4px 8px 8px; font-size: 10.5px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+.m-node { padding: 5px 8px; border-radius: 7px; display: flex; justify-content: space-between; color: #cfd3d9; }
+.m-node.on { background: rgba(94,230,163,.12); color: var(--accent); }
+.m-node.k { padding-left: 24px; } .m-node span { color: var(--muted); font-size: 11.5px; }
+.m-list { position: relative; }
+.m-row { display: grid; grid-template-columns: 26px 30px 1fr 150px 50px; align-items: center; height: 42px; padding: 0 16px; border-bottom: 1px solid #1b1e23; font-size: 14px; transition: background .3s; }
+.m-row .pl { width: 24px; height: 24px; border-radius: 50%; background: #1f2228; display: grid; place-items: center; font-size: 9px; color: #cfd3d9; }
+.m-row.cur { background: rgba(94,230,163,.1); } .m-row.cur .pl { background: var(--accent); color: var(--on-accent); }
+.m-row .st { color: #ffc93c; font-size: 13px; } .m-row .st.off { color: #444a53; }
+.m-row .fd, .m-row .du { color: var(--muted); font-size: 12.5px; } .m-row .du { text-align: right; }
+.m-row mark { background: none; color: var(--accent); }
+.m-dock { border-top: 1px solid var(--line); padding: 12px 16px 16px; background: #121418; }
+.m-dh { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 14px; }
+.m-dh .big { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 11px; cursor: pointer; border: 0; }
+.m-dh .t b { display: block; } .m-dh .t span { color: var(--muted); font-size: 12px; }
+.m-dh .acts { margin-left: auto; display: flex; gap: 6px; }
+.m-dh .a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; color: #cfd3d9; }
+.m-dh .a.on { border-color: var(--accent); color: var(--accent); }
+.m-dh .a.fill { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.m-wave { position: relative; height: 86px; border-radius: 10px; background: var(--bg); overflow: hidden; cursor: crosshair; }
+.m-wave canvas { width: 100%; height: 100%; display: block; }
+.chip { position: absolute; top: 8px; background: var(--accent); color: var(--on-accent); font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 3px 10px; transform: translateX(-50%); transition: left .5s; white-space: nowrap; box-shadow: 0 6px 20px -4px rgba(94,230,163,.6); }
+/* the "drag into Premiere" flourish */
+.drop-target { position: absolute; right: -36px; bottom: -48px; width: 270px; border-radius: 14px; background: #1a1c22; border: 1px solid var(--line); box-shadow: 0 30px 80px -20px rgba(0,0,0,.85); padding: 12px; font-size: 12px; color: var(--muted); transform: rotate(2deg); }
+.drop-target .tl { display: flex; gap: 3px; margin-top: 8px; } .drop-target .tl i { height: 18px; border-radius: 4px; background: #2a3a5c; display: block; }
+.drop-target .tl i.au { background: #2c4a3b; } .drop-target .tl i.new { background: var(--accent); box-shadow: 0 0 0 2px rgba(94,230,163,.35); animation: pop .6s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } }
+.ghost { position: absolute; z-index: 5; pointer-events: none; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 10px; box-shadow: 0 14px 40px -6px rgba(94,230,163,.7); opacity: 0; }
+
+/* sections */
+section { padding: 120px 0 0; }
+.kicker { color: var(--accent); font-weight: 800; font-size: 13.5px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 14px; }
+h2 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.06; letter-spacing: -.03em; margin: 0 0 18px; font-weight: 800; max-width: 18ch; }
+.sub { color: var(--muted); font-size: 19px; max-width: 620px; margin: 0 0 54px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.card { position: relative; border: 1px solid var(--line); background: linear-gradient(180deg, #13151a, #0f1114); border-radius: 18px; padding: 28px; overflow: hidden; transition: border-color .3s, transform .3s; }
+.card:hover { border-color: #33503f; transform: translateY(-3px); }
+.card .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(94,230,163,.1); color: var(--accent); margin-bottom: 18px; }
+.card .ic svg { width: 22px; height: 22px; }
+.card h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: -.01em; }
+.card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+.card.wide { grid-column: span 2; }
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
+.cmp div { height: 44px; border-radius: 8px; background: var(--bg); position: relative; overflow: hidden; }
+.cmp canvas { width: 100%; height: 100%; display: block; }
+.keys { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.kbd { font-size: 13px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 7px; padding: 2px 9px; color: #cfd3d9; }
+
+/* platforms */
+.plat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.plat .card { display: flex; flex-direction: column; gap: 12px; padding: 32px; }
+.plat .card.me { border-color: rgba(94,230,163,.55); box-shadow: 0 0 0 4px var(--glow); }
+.plat h3 { font-size: 24px; }
+.plat .btn { margin-top: auto; justify-content: center; }
+.plat .note { font-size: 13.5px; color: var(--muted); }
+
+/* privacy band */
+.band { margin-top: 120px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: radial-gradient(60% 120% at 50% 0%, rgba(94,230,163,.08), transparent); }
+.band .wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; padding: 56px 28px; }
+.band b { display: block; font-size: 30px; letter-spacing: -.02em; color: var(--text); }
+.band span { color: var(--muted); font-size: 15px; }
+
+/* free sounds */
+.srcs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.srcs a { border: 1px solid var(--line); border-radius: 14px; padding: 18px; text-decoration: none; transition: border-color .2s, background .2s; }
+.srcs a:hover { border-color: var(--accent); background: rgba(94,230,163,.04); }
+.srcs b { display: block; margin-bottom: 4px; } .srcs span { color: var(--muted); font-size: 14px; }
+
+/* final cta + footer */
+.final { text-align: center; padding: 140px 0 120px; }
+.final h2 { margin: 0 auto 16px; }
+footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+footer .r { margin-left: auto; display: flex; gap: 20px; }
+footer a { text-decoration: none; } footer a:hover { color: var(--text); }
+.coffee { display: none; }   /* shown once COFFEE_URL is set below */
+
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .9s, transform .9s cubic-bezier(.2,.8,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  nav .links { display: none; }
+  .grid, .plat, .srcs, .band .wrap { grid-template-columns: 1fr; } .card.wide { grid-column: auto; }
+  .m-body { grid-template-columns: 1fr; } .m-side { display: none; }
+  .m-row { grid-template-columns: 26px 30px 1fr 50px; } .m-row .fd { display: none; }
+  .m-dh .acts .a:not(.fill):not(.on) { display: none; }
+  .drop-target { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#top" aria-label="Ohùn home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="20" cy="20" r="4.6" fill="var(--accent)"/></svg>hùn</a>
+  <div class="links"><a href="#features">Features</a><a href="#download">Download</a><a href="#free">Free sounds</a></div>
+  <a class="btn primary" href="#download">Get Ohùn</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div class="ring" aria-hidden="true">
+    <canvas id="ringFx" width="504" height="504"></canvas>
+    <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#f2f2f2" stroke-width="6"/><circle id="dot" cx="20" cy="20" r="4.6" fill="var(--accent)"/></svg>
+  </div>
+  <div class="eyebrow">Free · Mac · Windows · Web</div>
+  <h1>Every sound you own. <em>One house.</em></h1>
+  <p class="lede">Drop in your sound folders. Ohùn searches all of them at once, lets you compare sounds side by side, and drag just the part you need straight into Premiere, After Effects or any app.</p>
+  <div class="ctas" id="heroCtas"></div>
+  <p class="fine">No account. No upload. <b>Your sounds never leave your computer.</b></p>
+
+  <div class="stage reveal" id="stage">
+    <div class="mock" id="mock">
+      <div class="m-top">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="m-search"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="typed" id="typed"></span><span class="caret"></span></div>
+        <div class="m-pill">Compare <b>3</b></div>
+      </div>
+      <div class="m-body">
+        <div class="m-side">
+          <h6>Library</h6>
+          <div class="m-node">All sounds <span>9,528</span></div>
+          <div class="m-node">★ Favourites <span>12</span></div>
+          <div class="m-node">Sound Effect Pack <span>9,528</span></div>
+          <div class="m-node k">Ambience <span>201</span></div>
+          <div class="m-node k on">Whooshes <span>184</span></div>
+          <div class="m-node k">Impacts <span>634</span></div>
+          <div class="m-node k">Foley <span>530</span></div>
+          <h6 style="margin-top:18px">Projects</h6>
+          <div class="m-node">♪ Brand film <span>14</span></div>
+          <div class="m-node">♪ Reel 2026 <span>9</span></div>
+        </div>
+        <div class="m-list" id="mlist"></div>
+      </div>
+      <div class="m-dock">
+        <div class="m-dh">
+          <button class="big" id="mPlay" aria-label="Play the demo sound">▶</button>
+          <div class="t"><b id="mTitle">Whoosh Air Fast Pass 03</b><span>Sound Effect Pack/Whooshes · WAV</span></div>
+          <div class="acts"><span class="a">☆</span><span class="a on">Loop</span><span class="a">Reverse</span><span class="a">+ Project</span><span class="a fill" id="mDrag">⠿ Drag</span></div>
+        </div>
+        <div class="m-wave" id="mWave"><canvas id="mCanvas"></canvas><div class="chip" id="mChip" style="left:52%">⠿ drag part</div></div>
+      </div>
+    </div>
+    <div class="drop-target" id="drop"><b style="color:#cfd3d9">Premiere Pro — Timeline</b><div class="tl"><i style="width:40%"></i><i style="width:35%"></i></div><div class="tl"><i class="au" style="width:22%"></i><i class="au" style="width:30%"></i><span id="newClip"></span></div></div>
+    <div class="ghost" id="ghost">♪ Whoosh_cut_0.84-1.62s.wav</div>
+  </div>
+</div></header>
+
+<section id="features"><div class="wrap">
+  <div class="kicker reveal">What it does</div>
+  <h2 class="reveal">Find the right sound before the idea goes cold.</h2>
+  <p class="sub reveal">Built by a motion designer for the 10,000-sound folder you never open. Your folders stay exactly as they are; Ohùn just makes them fast.</p>
+  <div class="grid">
+    <div class="card wide reveal">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <h3>Search everything at once</h3>
+      <p>Every folder, every pack, one search box. Type “metal hit short” and get the matches from all your libraries, as you type, with the folder structure kept just as you made it. Star the ones you reach for and they wait in Favourites.</p>
+      <div class="keys"><span class="kbd">/</span><span style="color:var(--muted);font-size:13px">search</span><span class="kbd">↑ ↓</span><span style="color:var(--muted);font-size:13px">browse</span><span class="kbd">Space</span><span style="color:var(--muted);font-size:13px">play</span><span class="kbd">C</span><span style="color:var(--muted);font-size:13px">compare</span><span class="kbd">F</span><span style="color:var(--muted);font-size:13px">favourite</span></div>
+    </div>
+    <div class="card reveal">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="8" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+      <h3>Compare up to 8</h3>
+      <p>Tick a few candidates and hear them side by side, each with its own waveform and play button.</p>
+      <div class="cmp"><div><canvas data-seed="2"></canvas></div><div><canvas data-seed="5"></canvas></div><div><canvas data-seed="9"></canvas></div><div><canvas data-seed="13"></canvas></div></div>
+    </div>
+    <div class="card reveal">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></div>
+      <h3>Drag just the part</h3>
+      <p>Select a slice of the waveform and drag it into Premiere, After Effects, Resolve or a folder. Ohùn cuts a clean 24-bit WAV with tiny fades, so it never clicks.</p>
+    </div>
+    <div class="card reveal">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7v-1a2 2 0 0 1 2-2h10M14 1l3 3-3 3M20 17v1a2 2 0 0 1-2 2H8M10 23l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h3>Loop and reverse</h3>
+      <p>Everything loops by default, so you can hear how a part sits. Flip it backwards with one click and drag the reversed version out.</p>
+    </div>
+    <div class="card reveal">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 15v6M14 18h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <h3>Projects you can send</h3>
+      <p>Group sounds per job. Export a project as one <b style="color:var(--text)">.ohun</b> file; whoever gets it drops it into Ohùn and has the same sounds, ready to use.</p>
+    </div>
+  </div>
+</div></section>
+
+<div class="band reveal"><div class="wrap">
+  <div><b>0 uploads</b><span>Ohùn reads your files where they are. Nothing is sent anywhere.</span></div>
+  <div><b>0 accounts</b><span>Open it and drop a folder. That’s the whole setup.</span></div>
+  <div><b>₦0 · $0 · £0</b><span>Free to use, for client work too. Check each sound pack’s own licence.</span></div>
+</div></div>
+
+<section id="download"><div class="wrap">
+  <div class="kicker reveal">Get it</div>
+  <h2 class="reveal">Three ways in. Same Ohùn.</h2>
+  <p class="sub reveal">The apps add the good stuff: they remember your folders and drag real files into your editor. The web version runs in your browser with nothing to install.</p>
+  <div class="plat">
+    <div class="card reveal" data-os="mac">
+      <div class="ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg></div>
+      <h3>Mac</h3>
+      <p class="note">macOS 12 or later · Apple Silicon and Intel</p>
+      <p class="note">Tiny on purpose: it uses the engine already built into your Mac, so there’s nothing extra to download. The code is open on GitHub for anyone to check.</p>
+      <a class="btn primary" data-dl="mac" href="#">Download for Mac</a>
+      <p class="note">First open: right-click Ohùn → Open (it isn’t signed by Apple yet).</p>
+    </div>
+    <div class="card reveal" data-os="win">
+      <div class="ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.5 10.5 4.4v7.1H3zm8.5-1.2L21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zm8.5 0H21V21l-9.5-1.3z"/></svg></div>
+      <h3>Windows</h3>
+      <p class="note">Windows 10 and 11 · installs just for you, no admin needed</p>
+      <a class="btn primary" data-dl="win" href="#">Download for Windows</a>
+      <p class="note">If SmartScreen warns you: More info → Run anyway.</p>
+    </div>
+    <div class="card reveal" data-os="web">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+      <h3>Web</h3>
+      <p class="note">Chrome or Edge recommended · nothing to install</p>
+      <a class="btn" href="app/">Use in your browser →</a>
+      <p class="note">Your sounds are read on your computer; this page never uploads them.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="free"><div class="wrap">
+  <div class="kicker reveal">No sounds yet?</div>
+  <h2 class="reveal">Fill your house for free.</h2>
+  <p class="sub reveal">Ohùn doesn’t host sounds. These places give them away; download a pack, unzip it, drop the folder in.</p>
+  <div class="srcs">
+    <a class="reveal" href="https://www.adobe.com/products/audition/offers/adobeauditiondlcsfx.html" target="_blank" rel="noopener"><b>Adobe Audition SFX</b><span>10,000+ royalty-free effects</span></a>
+    <a class="reveal" href="https://sonniss.com/gameaudiogdc" target="_blank" rel="noopener"><b>Sonniss GDC bundles</b><span>Huge yearly packs</span></a>
+    <a class="reveal" href="https://freesound.org" target="_blank" rel="noopener"><b>Freesound</b><span>Community sounds, search them inside Ohùn</span></a>
+    <a class="reveal" href="https://pixabay.com/sound-effects/" target="_blank" rel="noopener"><b>Pixabay</b><span>Free, no credit needed</span></a>
+  </div>
+</div></section>
+
+<div class="final"><div class="wrap">
+  <h2 class="reveal">Your sounds deserve a house.</h2>
+  <p class="sub reveal" style="margin:0 auto 34px">Ohùn means “sound” and “voice” in Yorùbá. Ilé Ohùn: the house of sound.</p>
+  <div class="ctas reveal" id="finalCtas"></div>
+</div></div>
+
+<footer><div class="wrap">
+  <a class="logo" href="#top" style="font-size:18px"><svg viewBox="0 0 40 40" aria-hidden="true" style="width:20px;height:20px"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="20" cy="20" r="4.6" fill="var(--accent)"/></svg>hùn</a>
+  <span>Made by <a href="https://www.instagram.com/ilemotion/" target="_blank" rel="noopener">Ilemotion</a></span>
+  <div class="r"><a href="app/">Web version</a><a class="coffee" id="coffee" href="#" target="_blank" rel="noopener">☕ Buy me a coffee</a></div>
+</div></footer>
+
+<script>
+/* ---- edit these when the GitHub repo / coffee page exist ---- */
+const REPO = 'basziola/ohun';                 // GitHub user/repo that holds the Releases
+const COFFEE_URL = '';                         // e.g. https://buymeacoffee.com/ilemotion — leave empty to hide the button
+const DL = {
+  mac: `https://github.com/${REPO}/releases/latest/download/Ohun-Mac.dmg`,
+  win: `https://github.com/${REPO}/releases/latest/download/Ohun-Windows-Setup.exe`,
+};
+
+const $ = s => document.querySelector(s);
+const ua = navigator.userAgent, OS = /Windows/i.test(ua) ? 'win' : /Mac/i.test(ua) && !/iPhone|iPad/.test(ua) ? 'mac' : 'other';
+document.querySelectorAll('[data-dl]').forEach(a => a.href = DL[a.dataset.dl]);
+const ICON = {
+  mac: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>',
+  win: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.5 10.5 4.4v7.1H3zm8.5-1.2L21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zm8.5 0H21V21l-9.5-1.3z"/></svg>',
+};
+function ctas(el) {
+  const mac = `<a class="btn ${OS !== 'win' ? 'primary' : ''}" href="${DL.mac}">${ICON.mac}Download for Mac</a>`;
+  const win = `<a class="btn ${OS === 'win' ? 'primary' : ''}" href="${DL.win}">${ICON.win}Download for Windows</a>`;
+  const web = `<a class="btn" href="app/">Use in browser <small>no install</small></a>`;
+  el.innerHTML = OS === 'win' ? win + mac + web : mac + win + web;
+}
+ctas($('#heroCtas')); ctas($('#finalCtas'));
+if (OS !== 'other') document.querySelector(`[data-os="${OS}"]`).classList.add('me');
+if (COFFEE_URL) { const c = $('#coffee'); c.href = COFFEE_URL; c.style.display = 'inline'; }
+addEventListener('scroll', () => $('#nav').classList.toggle('scrolled', scrollY > 10), { passive: true });
+
+/* ---- reveal on scroll ---- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('#mock').classList.add('in'); o.disconnect(); } }, { threshold: .25 }).observe($('#stage'));
+
+/* ---- a believable waveform from a seed ---- */
+function peaks(seed, n) {
+  let s = seed * 9301 + 49297; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const out = [], env = i => { const x = i / n; return Math.pow(Math.sin(Math.PI * Math.min(1, x * 1.15)), .6) * (0.55 + 0.45 * Math.sin(x * 9 + seed)); };
+  for (let i = 0; i < n; i++) out.push(Math.max(.06, Math.min(1, env(i) * (0.55 + r() * 0.6))));
+  return out;
+}
+function drawWave(cv, pk, opt = {}) {
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  const bar = opt.bar || 2, gap = opt.gap ?? 1, cols = Math.floor(w / (bar + gap));
+  if (opt.sel) { c.fillStyle = 'rgba(94,230,163,.16)'; c.fillRect(opt.sel[0] * w, 0, (opt.sel[1] - opt.sel[0]) * w, h); }
+  for (let i = 0; i < cols; i++) {
+    const v = pk[Math.floor(i / cols * pk.length)], bh = Math.max(2, v * (h - 10)), x = i * (bar + gap), f = x / w;
+    const inSel = opt.sel && f >= opt.sel[0] && f <= opt.sel[1];
+    c.fillStyle = f < (opt.pos ?? -1) ? '#eef0f3' : inSel ? '#5ee6a3' : opt.dim || '#4b515b';
+    c.fillRect(x, (h - bh) / 2, bar, bh);
+  }
+  if (opt.sel) { c.fillStyle = '#5ee6a3'; c.fillRect(opt.sel[0] * w, 0, 1.5, h); c.fillRect(opt.sel[1] * w - 1.5, 0, 1.5, h); }
+  if (opt.pos != null && opt.pos >= 0) { c.fillStyle = '#5ee6a3'; c.fillRect(opt.pos * w, 0, 2, h); }
+}
+document.querySelectorAll('.cmp canvas').forEach(cv => drawWave(cv, peaks(+cv.dataset.seed, 120), { bar: 2, gap: 1.5 }));
+
+/* ---- the living logo: a ring of bars that breathes, louder when the demo plays ---- */
+const rfx = $('#ringFx'), rc = rfx.getContext('2d');
+let level = 0, target = .18, t0 = performance.now();
+function ring(now) {
+  const t = (now - t0) / 1000; level += (target - level) * .08;
+  rc.clearRect(0, 0, 504, 504);
+  const N = 96, cx = 252, cy = 252, R = 150;
+  for (let i = 0; i < N; i++) {
+    const a = i / N * Math.PI * 2 - Math.PI / 2;
+    const n = Math.sin(a * 3 + t * 2.2) * .5 + Math.sin(a * 7 - t * 3.1) * .3 + Math.sin(a * 13 + t * 5) * .2;
+    const len = 6 + (n * .5 + .5) * 60 * level + 4;
+    rc.strokeStyle = `rgba(94,230,163,${.25 + .6 * level * (n * .5 + .5)})`; rc.lineWidth = 4; rc.lineCap = 'round';
+    rc.beginPath(); rc.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); rc.lineTo(cx + Math.cos(a) * (R + len), cy + Math.sin(a) * (R + len)); rc.stroke();
+  }
+  $('#dot').setAttribute('r', (4.6 + level * 2.2).toFixed(2));
+  requestAnimationFrame(ring);
+}
+requestAnimationFrame(ring);
+
+/* ---- the demo: search types itself, rows filter, the dock plays a real (synthesised) whoosh ---- */
+const SOUNDS = ['Whoosh Air Fast Pass 03', 'Whoosh Cinematic Swish 01', 'Whoosh Metal Spin 02', 'Whoosh Fire Burst 01', 'Whoosh Low Rumble Pass 04', 'Whoosh Bamboo Swipe 01', 'Whoosh Cloth Flap 02'];
+const FOLDERS = ['Whooshes/Air', 'Whooshes/Cinematic', 'Whooshes/Metal', 'Whooshes/Fire', 'Whooshes/Low', 'Whooshes/Foley', 'Whooshes/Foley'];
+const DURS = ['0:02', '0:03', '0:02', '0:04', '0:05', '0:01', '0:02'];
+function rows(q) {
+  const qs = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const list = SOUNDS.map((n, i) => ({ n, i })).filter(({ n }) => qs.every(w => n.toLowerCase().includes(w)));
+  $('#mlist').innerHTML = list.slice(0, 6).map(({ n, i }, k) => {
+    let name = n; qs.forEach(w => name = name.replace(new RegExp(`(${w})`, 'i'), '<mark>$1</mark>'));
+    return `<div class="m-row ${k === 0 ? 'cur' : ''}"><span class="st ${i % 3 ? 'off' : ''}">${i % 3 ? '☆' : '★'}</span><span class="pl">${k === 0 ? '❚❚' : '▶'}</span><span>${name}</span><span class="fd">${FOLDERS[i]}</span><span class="du">${DURS[i]}</span></div>`;
+  }).join('');
+}
+rows('');
+const PHRASES = ['whoosh', 'whoosh air', 'whoosh metal', 'whoosh'];
+let pi = 0;
+async function typeLoop() {
+  const el = $('#typed');
+  for (;;) {
+    const p = PHRASES[pi++ % PHRASES.length];
+    for (let i = el.textContent.length; i > 0; i--) { el.textContent = el.textContent.slice(0, -1); rows(el.textContent); await sleep(45); }
+    for (const ch of p) { el.textContent += ch; rows(el.textContent); await sleep(90 + Math.random() * 60); }
+    await sleep(2600);
+  }
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+typeLoop();
+
+const mCanvas = $('#mCanvas'), PK = peaks(4, 600);
+let sel = [0.42, 0.62], pos = -1, playing = null;
+function drawDock() { drawWave(mCanvas, PK, { sel, pos }); $('#mChip').style.left = ((sel[0] + sel[1]) / 2 * 100) + '%'; }
+addEventListener('resize', drawDock); setTimeout(drawDock, 50);
+
+// a real whoosh: filtered noise swept up and down, so the Play button actually plays something
+let actx = null;
+function whoosh() {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  const c = actx, len = 1.6, buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = c.createBufferSource(); src.buffer = buf;
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+  const g = c.createGain(), now = c.currentTime;
+  bp.frequency.setValueAtTime(300, now); bp.frequency.exponentialRampToValueAtTime(2600, now + .7); bp.frequency.exponentialRampToValueAtTime(380, now + len);
+  g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(.5, now + .65); g.gain.exponentialRampToValueAtTime(0.0001, now + len);
+  src.connect(bp).connect(g).connect(c.destination); src.start(); src.stop(now + len);
+  return { start: now, len, src };
+}
+$('#mPlay').onclick = () => {
+  if (playing) return;
+  const p = whoosh(); playing = p; $('#mPlay').textContent = '❚❚'; target = .9;
+  const step = () => {
+    const f = (actx.currentTime - p.start) / p.len;
+    if (f >= 1) { playing = null; pos = -1; target = .18; $('#mPlay').textContent = '▶'; drawDock(); return; }
+    pos = sel[0] + (sel[1] - sel[0]) * f; drawDock(); requestAnimationFrame(step);
+  };
+  step();
+};
+// drag across the demo waveform to select, like the real thing
+let dragA = null;
+$('#mWave').addEventListener('pointerdown', e => { const r = mCanvas.getBoundingClientRect(); dragA = (e.clientX - r.left) / r.width; sel = [dragA, dragA]; $('#mWave').setPointerCapture(e.pointerId); });
+$('#mWave').addEventListener('pointermove', e => { if (dragA == null) return; const r = mCanvas.getBoundingClientRect(), b = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); sel = [Math.min(dragA, b), Math.max(dragA, b)]; drawDock(); });
+$('#mWave').addEventListener('pointerup', () => { if (sel[1] - sel[0] < .02) sel = [Math.max(0, sel[0] - .1), Math.min(1, sel[0] + .1)]; dragA = null; drawDock(); });
+
+// every few seconds the selected part "flies" into the Premiere timeline
+let stageSeen = false;
+new IntersectionObserver(([e]) => stageSeen = e.intersectionRatio > .6, { threshold: [0, .6, 1] }).observe($('#mock'));
+async function dragLoop() {
+  const ghost = $('#ghost'), stage = $('#stage');
+  await sleep(2400);
+  for (;;) {
+    if (innerWidth > 900 && $('#mock').classList.contains('in') && stageSeen) {
+      const sr = stage.getBoundingClientRect(), chip = $('#mChip').getBoundingClientRect(), tgt = $('#drop').getBoundingClientRect();
+      const x0 = chip.left - sr.left, y0 = chip.top - sr.top, x1 = tgt.left - sr.left + 120, y1 = tgt.top - sr.top + 58;
+      ghost.style.opacity = 1;
+      const a = ghost.animate([
+        { transform: `translate(${x0}px, ${y0}px) scale(.9)`, opacity: 0 },
+        { transform: `translate(${x0}px, ${y0 - 14}px) scale(1)`, opacity: 1, offset: .15 },
+        { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) - 60}px) rotate(-4deg)`, offset: .55 },
+        { transform: `translate(${x1}px, ${y1}px) scale(.85)`, opacity: 1, offset: .9 },
+        { transform: `translate(${x1}px, ${y1}px) scale(.5)`, opacity: 0 },
+      ], { duration: 2200, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+      await a.finished;
+      $('#newClip').outerHTML = `<i class="new" id="newClip" style="width:${Math.round((sel[1] - sel[0]) * 100 + 14)}%"></i>`;
+      await sleep(3200);
+      $('#newClip').outerHTML = '<span id="newClip"></span>';
+    }
+    await sleep(2600);
+  }
+}
+dragLoop();
+</script>
+</body>
+</html>

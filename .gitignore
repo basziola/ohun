@@ -1,0 +1,7 @@
+# build output and downloaded tools (made by the build scripts)
+build/
+win/cache/
+# private notes / local settings
+CLAUDE.md
+.claude/
+.DS_Store
